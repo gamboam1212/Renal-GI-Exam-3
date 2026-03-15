@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHAR 525 — Renal/GI Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F2F2F7; font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+  .nav { background: rgba(242,242,247,0.92); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 0.5px solid rgba(0,0,0,0.12); padding: 12px 20px 10px; position: sticky; top: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; }
+  .nav-center { text-align: center; }
+  .nav-title { font-size: 17px; font-weight: 600; color: #1C1C1E; letter-spacing: -0.3px; }
+  .nav-sub { font-size: 12px; color: #8E8E93; margin-top: 1px; }
+  .wrap { max-width: 660px; margin: 0 auto; padding: 20px 16px 40px; }
+  .card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04); margin-bottom: 12px; }
+  .card-header { padding: 15px 20px 12px; border-bottom: 0.5px solid #F2F2F7; display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-size: 12px; font-weight: 600; color: #8E8E93; text-transform: uppercase; letter-spacing: 0.5px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 13px 20px; cursor: pointer; border-bottom: 0.5px solid #F2F2F7; transition: background 0.1s; -webkit-tap-highlight-color: transparent; user-select: none; }
+  .row:last-child { border-bottom: none; }
+  .row:active { background: #F7F7F7; }
+  .row-icon { font-size: 20px; width: 24px; text-align: center; }
+  .row-name { flex: 1; font-size: 16px; color: #1C1C1E; letter-spacing: -0.1px; transition: color 0.15s; }
+  .row-meta { font-size: 14px; color: #C7C7CC; }
+  .check { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+  .check-on { background: #007AFF; }
+  .check-off { background: #E5E5EA; }
+  .check-on::after { content: ""; display: block; width: 10px; height: 7px; border-left: 2px solid white; border-bottom: 2px solid white; transform: rotate(-45deg) translate(1px, -1px); border-radius: 1px; }
+  .seg { display: flex; background: #E5E5EA; border-radius: 9px; padding: 2px; gap: 2px; }
+  .seg-btn { flex: 1; padding: 7px 4px; border-radius: 7px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; font-family: inherit; color: #3C3C43; background: transparent; transition: all 0.15s; }
+  .seg-btn.active { background: #fff; color: #1C1C1E; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  .start-btn { width: 100%; padding: 16px; border-radius: 14px; border: none; background: #007AFF; color: #fff; font-size: 17px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.15s; margin-top: 12px; letter-spacing: -0.2px; }
+  .start-btn:active { transform: scale(0.985); background: #0066D6; }
+  .start-btn:disabled { background: #C7C7CC; cursor: default; }
+  .format-row { display: flex; align-items: center; padding: 12px 20px; gap: 12px; border-bottom: 0.5px solid #F2F2F7; }
+  .format-row:last-child { border-bottom: none; }
+  .format-name { flex: 1; font-size: 15px; color: #1C1C1E; }
+  .format-sub { font-size: 13px; color: #8E8E93; margin-top: 1px; }
+  .dot { width: 8px; height: 8px; border-radius: 4px; background: #30D158; }
+  .prog-wrap { height: 4px; background: #E5E5EA; border-radius: 2px; overflow: hidden; margin: 0 0 14px; }
+  .prog-bar { height: 100%; border-radius: 2px; background: #007AFF; transition: width 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .stats { display: flex; gap: 8px; margin-bottom: 12px; }
+  .stat { flex: 1; background: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .stat-num { font-size: 22px; font-weight: 700; line-height: 1; letter-spacing: -0.5px; }
+  .stat-label { font-size: 11px; color: #8E8E93; margin-top: 2px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; }
+  .q-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .tag { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.3px; text-transform: uppercase; }
+  .q-text { font-size: 17px; font-weight: 500; color: #1C1C1E; line-height: 1.55; letter-spacing: -0.2px; margin-bottom: 22px; }
+  .q-text.vignette { background: #F2F2F7; border-radius: 12px; padding: 15px; border-left: 3px solid #007AFF; font-size: 15px; font-weight: 400; }
+  .opt-btn { width: 100%; text-align: left; padding: 13px 16px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; font-size: 15px; line-height: 1.45; font-family: inherit; border: 1.5px solid #E5E5EA; transition: all 0.12s; display: flex; align-items: flex-start; gap: 11px; background: #fff; color: #1C1C1E; -webkit-tap-highlight-color: transparent; }
+  .opt-btn:hover:not(:disabled) { border-color: #C7C7CC; }
+  .opt-btn:active:not(:disabled) { transform: scale(0.99); }
+  .opt-btn.selected { border-color: #007AFF; background: rgba(0,122,255,0.05); }
+  .opt-btn.correct { border-color: #30D158; background: rgba(48,209,88,0.07); }
+  .opt-btn.wrong { border-color: #FF453A; background: rgba(255,69,58,0.06); }
+  .opt-btn.missed { border-color: #FF9F0A; background: rgba(255,159,10,0.07); }
+  .opt-letter { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; background: #F2F2F7; color: #8E8E93; transition: all 0.12s; }
+  .opt-letter.selected { background: #007AFF; color: #fff; }
+  .opt-letter.correct { background: #30D158; color: #fff; }
+  .opt-letter.wrong { background: #FF453A; color: #fff; }
+  .opt-letter.missed { background: #FF9F0A; color: #fff; }
+  .submit-btn { width: 100%; padding: 15px; border-radius: 12px; border: none; background: #1C1C1E; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 4px; transition: all 0.12s; display: none; }
+  .submit-btn:disabled { background: #E5E5EA; color: #C7C7CC; cursor: default; }
+  .submit-btn:active { transform: scale(0.985); }
+  .hint { font-size: 12px; color: #8E8E93; padding: 6px 0 2px; font-style: italic; }
+  .exp-card { margin-top: 14px; border-radius: 14px; padding: 16px; background: #F2F2F7; display: none; }
+  .exp-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .exp-result { font-size: 14px; font-weight: 700; }
+  .exp-text { font-size: 14px; color: #3C3C43; line-height: 1.65; }
+  .exp-page { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 5px 11px; background: #fff; border-radius: 20px; font-size: 12px; color: #636366; font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+  .next-btn { width: 100%; padding: 15px; border-radius: 12px; border: none; background: #007AFF; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; margin-top: 10px; transition: all 0.12s; letter-spacing: -0.1px; display: none; }
+  .next-btn:active { transform: scale(0.985); background: #0066D6; }
+  .back-btn { background: none; border: none; color: #007AFF; font-size: 16px; font-family: inherit; cursor: pointer; padding: 0; display: flex; align-items: center; gap: 4px; }
+  .score-big { font-size: 76px; font-weight: 800; letter-spacing: -3px; line-height: 1; }
+  .score-label { font-size: 15px; color: #8E8E93; margin-top: 3px; }
+  .grade-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 18px; border-radius: 20px; margin: 14px 0; font-size: 14px; font-weight: 600; }
+  .topic-result-row { display: flex; align-items: center; gap: 12px; padding: 13px 20px; border-bottom: 0.5px solid #F2F2F7; }
+  .topic-result-row:last-child { border-bottom: none; }
+  .topic-result-name { flex: 1; font-size: 16px; color: #1C1C1E; }
+  .topic-result-score { font-size: 16px; font-weight: 600; }
+  .mini-bar { width: 56px; height: 4px; background: #E5E5EA; border-radius: 2px; overflow: hidden; }
+  .mini-fill { height: 100%; border-radius: 2px; }
+  .action-row { display: flex; gap: 10px; margin-top: 16px; }
+  .retry-btn { flex: 1; padding: 14px; border-radius: 12px; border: none; background: #007AFF; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .menu-btn-sm { flex: 1; padding: 14px; border-radius: 12px; border: 1.5px solid #E5E5EA; background: #fff; color: #007AFF; font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.12s; }
+  .sc { font-size: 12px; color: #007AFF; font-weight: 600; }
+  .qtot { font-size: 11px; color: #8E8E93; background: #F2F2F7; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .page-transition { transition: opacity 0.18s ease, transform 0.18s ease; }
+  .page-out { opacity: 0; transform: translateY(6px); }
+  #quiz-screen, #results-screen { display: none; }
+</style>
+</head>
+<body>
+
+<!-- MENU SCREEN -->
+<div id="menu-screen">
+  <div class="nav">
+    <div></div>
+    <div class="nav-center">
+      <div class="nav-title">PHAR 525</div>
+      <div class="nav-sub">Renal/GI · All 6 Topics</div>
+    </div>
+    <div></div>
+  </div>
+  <div class="wrap">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Topics</div>
+        <span class="qtot" id="total-q-count">100 total questions</span>
+      </div>
+      <div id="topic-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Questions</div>
+        <span class="sc" id="q-count-display">10 of 100</span>
+      </div>
+      <div style="padding:13px 20px">
+        <div class="seg" id="seg-ctrl"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Formats</div></div>
+      <div class="format-row"><div><div class="format-name">Multiple Choice</div><div class="format-sub">Options shuffled every attempt</div></div><div class="dot"></div></div>
+      <div class="format-row"><div><div class="format-name">True / False</div><div class="format-sub">Classic yes/no</div></div><div class="dot"></div></div>
+      <div class="format-row"><div><div class="format-name">Select All That Apply</div><div class="format-sub">Every correct answer required</div></div><div class="dot"></div></div>
+      <div class="format-row"><div><div class="format-name">Vignette Cases</div><div class="format-sub">Real patient scenarios</div></div><div class="dot"></div></div>
+    </div>
+    <button class="start-btn" id="start-btn" onclick="startQuiz()">Start Quiz</button>
+  </div>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen">
+  <div class="nav">
+    <button class="back-btn" onclick="goMenu()">
+      <svg width="9" height="15" viewBox="0 0 9 15" fill="none"><path d="M8 1L1.5 7.5L8 14" stroke="#007AFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Menu
+    </button>
+    <div class="nav-center">
+      <div class="nav-title" id="q-progress">1 / 10</div>
+      <div class="nav-sub" id="q-topic-nav">Anemia</div>
+    </div>
+    <div id="running-score" style="font-size:14px;font-weight:600;color:#C7C7CC;min-width:36px;text-align:right">—</div>
+  </div>
+  <div class="wrap">
+    <div class="prog-wrap"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num" style="color:#30D158" id="stat-correct">0</div><div class="stat-label">Correct</div></div>
+      <div class="stat"><div class="stat-num" style="color:#FF453A" id="stat-wrong">0</div><div class="stat-label">Wrong</div></div>
+      <div class="stat"><div class="stat-num" style="color:#8E8E93" id="stat-left">10</div><div class="stat-label">Left</div></div>
+    </div>
+    <div class="card">
+      <div style="padding:20px 20px 14px">
+        <div class="q-meta" id="q-meta"></div>
+        <div class="q-text" id="q-text"></div>
+        <div class="hint" id="q-hint" style="display:none">Tap all correct answers <span id="sel-count" class="sc"></span></div>
+      </div>
+      <div style="padding:0 16px 16px">
+        <div id="options-container"></div>
+        <button class="submit-btn" id="submit-btn" onclick="submitSelectAll()" disabled>Submit Answer</button>
+      </div>
+      <div style="padding:0 16px 16px">
+        <div class="exp-card" id="exp-card">
+          <div class="exp-header">
+            <span id="exp-icon" style="font-size:17px"></span>
+            <span class="exp-result" id="exp-result"></span>
+          </div>
+          <div class="exp-text" id="exp-text"></div>
+          <div class="exp-page" id="exp-page"></div>
+        </div>
+        <button class="next-btn" id="next-btn" onclick="nextQuestion()">Next Question</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="results-screen">
+  <div class="nav">
+    <div></div>
+    <div class="nav-center"><div class="nav-title">Results</div><div class="nav-sub">PHAR 525 Quiz</div></div>
+    <div></div>
+  </div>
+  <div class="wrap">
+    <div class="card" style="margin-bottom:12px">
+      <div style="padding:30px 20px 18px;text-align:center">
+        <div class="score-big" id="final-score-pct">0%</div>
+        <div class="score-label" id="final-score-label">0 of 0 correct</div>
+        <div class="grade-badge" id="grade-badge"></div>
+      </div>
+      <div style="height:0.5px;background:#F2F2F7;margin:0 20px"></div>
+      <div id="topic-results"></div>
+    </div>
+    <div class="action-row">
+      <button class="menu-btn-sm" onclick="goMenu()">← Menu</button>
+      <button class="retry-btn" onclick="startQuiz()">Retry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // ══════════════════════════════════════════
+  // ANEMIA (18 questions)
+  // ══════════════════════════════════════════
+  {id:"a1",topic:"Anemia",type:"mc",q:"A CKD patient on hemodialysis has ferritin 450 ng/mL and TSAT 25%. Should iron therapy be initiated?",options:["Yes — ferritin ≤ 500 ng/mL AND TSAT ≤ 30%, both criteria met","No — ferritin must be < 100 ng/mL to start iron","No — TSAT is too high","Yes — any ferritin < 500 automatically warrants iron"],answer:0,explanation:"For CKD G5HD, initiate iron when ferritin ≤ 500 ng/mL AND TSAT ≤ 30%. Both criteria are met here.",page:"Page 18"},
+  {id:"a2",topic:"Anemia",type:"tf",q:"True or False: The antidote for iron overdose is deferoxamine.",options:["True","False"],answer:0,explanation:"True. Deferoxamine is the antidote for iron overdose. Long-term IV iron can lead to iron overload causing hepatic, pancreatic, and cardiac dysfunction.",page:"Page 24"},
+  {id:"a3",topic:"Anemia",type:"mc",q:"Which oral iron supplement can ALSO be used as a phosphate binder in CKD?",options:["Ferrous sulfate","Ferrous gluconate","Ferric citrate (Auryxia®)","Ferrous fumarate"],answer:2,explanation:"Ferric citrate (Auryxia®) is unique — it works as both an iron supplement AND a phosphate binder in CKD patients.",page:"Page 20"},
+  {id:"a4",topic:"Anemia",type:"mc",q:"Which ESA has the LONGEST half-life?",options:["Epoetin alfa (Epogen®)","Darbepoetin alfa (Aranesp®)","Methoxy PEG-epoetin beta (Mircera®)","All have the same half-life"],answer:2,explanation:"Mircera® has a half-life of 134 hrs (IV) and 139 hrs (SubQ) — longest of all ESAs. Epoetin alfa: 8.5 hrs IV; darbepoetin: 25 hrs IV.",page:"Page 32"},
+  {id:"a5",topic:"Anemia",type:"select-all",q:"Select ALL included in the ESA Black Box Warning:",options:["Increased risk of death","Increased risk of MI","Increased risk of stroke","Increased risk of anemia","Recommends targeting Hgb above 11 g/dL"],answers:[0,1,2],explanation:"The ESA BBW: ESAs increase risk of death, MI, stroke, and serious CV events. In CKD, FDA warns AGAINST targeting Hgb ≥ 11 g/dL. Use at the LOWEST sufficient dose.",page:"Page 34"},
+  {id:"a6",topic:"Anemia",type:"mc",q:"VIGNETTE: RJ is a 58M with CKD G5HD. Hgb 9.5 g/dL, ferritin 520 ng/mL, TSAT 42%. Physician wants IV iron. What do you recommend?",options:["Start IV iron sucrose — ferritin is acceptable","Hold iron — TSAT ≥ 40% triggers withholding","Start oral ferrous sulfate instead","Initiate ESA before iron"],answer:1,explanation:"Withhold iron when ferritin > 700 ng/mL OR TSAT ≥ 40%. This patient's TSAT is 42% — hold iron to avoid overload.",page:"Page 24"},
+  {id:"a7",topic:"Anemia",type:"mc",q:"What is the PRIMARY mechanism of anemia in CKD?",options:["Decreased GI iron absorption","Decreased erythropoietin production by the renal cortex","Increased hepcidin leading to iron sequestration","Shortened RBC survival from 120 to 60 days"],answer:1,explanation:"Primary mechanism: decreased EPO production — 90% of EPO is produced in the renal cortex. As kidneys fail, EPO production falls, reducing bone marrow stimulation for RBC production.",page:"Page 7"},
+  {id:"a8",topic:"Anemia",type:"tf",q:"True or False: Vadadustat (Vafseo®) is indicated for CKD patients who are NOT yet on dialysis.",options:["True","False"],answer:1,explanation:"False. Vadadustat (the only FDA-approved HIF-PHI) is indicated ONLY for patients on dialysis for at least 3 months. NOT indicated in pre-dialysis patients.",page:"Page 46"},
+  {id:"a9",topic:"Anemia",type:"mc",q:"At what hemoglobin level should ESA therapy be initiated in a CKD patient on dialysis?",options:["Hgb < 8 g/dL","Hgb ≤ 9–10 g/dL","Hgb ≤ 10–11 g/dL","Hgb ≤ 11–12 g/dL"],answer:1,explanation:"For CKD on dialysis, start ESA when Hgb ≤ 9–10 g/dL. Target below 11.5 g/dL; FDA warns against targeting above 11 g/dL.",page:"Page 31"},
+  {id:"a10",topic:"Anemia",type:"mc",q:"Which oral iron has the HIGHEST elemental iron content per tablet?",options:["Ferrous sulfate (65 mg)","Ferrous gluconate (38 mg)","Ferric citrate (210 mg)","Ferrous fumarate (106 mg)"],answer:2,explanation:"Ferric citrate (Auryxia®) has 210 mg elemental iron — the highest. Ferrous fumarate: 106 mg; ferrous sulfate: 65 mg; ferrous gluconate: 38 mg.",page:"Page 20"},
+  {id:"a11",topic:"Anemia",type:"mc",q:"VIGNETTE: A patient started ESA 6 weeks ago. Hgb rose from 8.5 to 10.8 g/dL. What should be done?",options:["Continue current dose — appropriate rise","Increase dose — Hgb not at goal","Decrease ESA dose 25% — rise > 1 g/dL/month","Discontinue — Hgb above 10"],answer:2,explanation:"Acceptable Hgb increase is < 1 g/dL per month. This patient rose ~1.5 g/dL/month (2.3 g/dL in 6 weeks) — too fast. Decrease ESA dose by 25%.",page:"Page 35"},
+  {id:"a12",topic:"Anemia",type:"mc",q:"Fill in the blanks: Hgb levels should be monitored at least ___, acceptable Hgb rise is ___ g/dL/month, and do not increase dose more than every ___ weeks.",options:["Monthly; 2; 8","Every 1–2 weeks until stable, then monthly; < 1; 4","Weekly; < 0.5; 2","Every 3 months; < 2; 6"],answer:1,explanation:"ESA clinical pearls: Hgb monitored at least every 1–2 weeks until stable, then monthly. Acceptable rate: < 1 g/dL/month. Do NOT increase dose more than once every 4 weeks.",page:"Page 35"},
+  {id:"a13",topic:"Anemia",type:"select-all",q:"Select ALL ADEs of ESAs:",options:["HTN (most common)","Nausea/vomiting","Arthralgia and pruritus","Thrombosis","Injection site pain","Hyperkalemia"],answers:[0,1,2,3,4],explanation:"ESA ADEs: HTN (most common), N/V, fever, headache, arthralgia, pruritus, thrombosis, cough, nausea, injection site pain, increased thromboembolic events. Hyperkalemia is NOT listed as an ESA ADE.",page:"Page 33"},
+  {id:"a14",topic:"Anemia",type:"mc",q:"How does hepcidin cause iron deficiency in CKD?",options:["Destroys RBCs directly","Blocks EPO production","Sequesters iron by blocking release from duodenum and macrophages","Increases urinary iron excretion"],answer:2,explanation:"Hepcidin blocks iron release from the duodenum (GI absorption) and macrophages (iron recycling). In CKD, reduced renal clearance causes hepcidin accumulation, worsening iron deficiency.",page:"Pages 6–7"},
+  {id:"a15",topic:"Anemia",type:"select-all",q:"Select ALL IV iron agents that can be given as a FULL dose in a single sitting:",options:["Iron sucrose","Ferric carboxymaltose","Ferric derisomaltose","Ferumoxytol","Low-molecular-weight iron dextran"],answers:[1,2,3],explanation:"Ferric carboxymaltose (750 mg), ferric derisomaltose (1000 mg), and ferumoxytol (510 mg) can all be given in single sittings. Iron sucrose requires multiple visits (5 × 200 mg over 5 weeks for non-HD CKD).",page:"Page 22"},
+  {id:"a16",topic:"Anemia",type:"mc",q:"What are the acute clinical situations when RBC transfusion is recommended in CKD patients?",options:["Hgb < 11 g/dL in any CKD patient","When ESA therapy is ineffective or causes resistance, or symptomatic anemia with hemodynamic instability requiring urgent correction","Whenever ferritin > 700 ng/mL","As first-line treatment before trying iron or ESAs"],answer:1,explanation:"RBC transfusion is last-line (benefits >> risks). Used when: ESA therapy is ineffective or resistance develops, or urgent symptomatic anemia with hemodynamic instability requiring immediate correction. Avoid to minimize allosensitization, especially in transplant candidates.",page:"Page 49"},
+  {id:"a17",topic:"Anemia",type:"mc",q:"What is the MOA of HIF-PH inhibitors?",options:["Directly stimulate the erythropoietin receptor like ESAs","Inhibit prolyl hydroxylase enzymes → stabilize HIF → ↑ endogenous EPO + ↓ hepcidin + ↑ iron mobilization","Block hepcidin production in the liver","Increase GI iron absorption by inhibiting ferroportin"],answer:1,explanation:"HIF-PHIs inhibit prolyl hydroxylase enzymes → stabilize HIF → leads to ↑ endogenous EPO production, ↑ iron mobilization, ↓ hepcidin levels, ↑ transferrin and iron availability. They mimic physiologic hypoxia signaling.",page:"Page 43"},
+  {id:"a18",topic:"Anemia",type:"mc",q:"VIGNETTE: A 67F with CKD G5HD has been on darbepoetin alfa for 3 months with no Hgb increase despite dose increases. What is the definition of this and what is the appropriate next step?",options:["ESA resistance — stop ESA and start IV iron only","ESA hyporesponsiveness (acute: no Hgb increase in first month; chronic: >4 months) — identify and treat underlying cause, consider HIF-PHI or RBC transfusion","ESA failure — immediately switch to Mircera®","Normal response — continue same dose for 6 more months"],answer:1,explanation:"ESA hyporesponsiveness: acute = no Hgb increase after first month of appropriately dosed ESA; chronic = persistent hyporesponsiveness > 4 months. Common causes: iron deficiency, inflammation, blood loss, hyperparathyroidism. Treatment: identify/treat underlying cause, adjust ESA, consider HIF-PHIs or RBC transfusion.",page:"Pages 37–38"},
+
+  // ══════════════════════════════════════════
+  // ACID/BASE (16 questions)
+  // ══════════════════════════════════════════
+  {id:"ab1",topic:"Acid/Base",type:"mc",q:"Using the Rule of 4's, what are the midpoint normal values for pH, PaCO₂, and HCO₃?",options:["pH 7.35, PaCO₂ 35, HCO₃ 22","pH 7.40, PaCO₂ 40, HCO₃ 24","pH 7.45, PaCO₂ 45, HCO₃ 26","pH 7.38, PaCO₂ 38, HCO₃ 23"],answer:1,explanation:"Rule of 4's midpoints: pH 7.40, PaCO₂ 40 mmHg, HCO₃ 24 mEq/L. Normal ranges: pH 7.35–7.45, HCO₃ 22–30, PaCO₂ 35–45.",page:"Page 4"},
+  {id:"ab2",topic:"Acid/Base",type:"mc",q:"Which organ regulates HCO₃ and is the SLOWER compensatory mechanism?",options:["Lungs — works within minutes","Kidneys — can take days","Liver — converts lactic acid","Heart — regulates cardiac output"],answer:1,explanation:"Kidneys regulate HCO₃ (the base) and are SLOWER — takes days. Lungs regulate CO₂ (the acid) and compensate within minutes via changes in breathing rate/depth.",page:"Page 5"},
+  {id:"ab3",topic:"Acid/Base",type:"mc",q:"A patient has pH 7.28, PaCO₂ 30, HCO₃ 14. What is the primary disorder?",options:["Respiratory acidosis","Respiratory alkalosis","Metabolic acidosis","Metabolic alkalosis"],answer:2,explanation:"pH low (acidosis). HCO₃ is low (primary metabolic change). PaCO₂ is low (compensatory respiratory alkalosis — lungs blowing off CO₂). Primary disorder: Metabolic Acidosis with respiratory compensation.",page:"Page 8"},
+  {id:"ab4",topic:"Acid/Base",type:"mc",q:"What is the anion gap formula and normal value?",options:["AG = Na − Cl − HCO₃; normal < 12","AG = Na + Cl − HCO₃; normal < 10","AG = Na − (Cl + K); normal < 15","AG = Na − Cl + HCO₃; normal < 12"],answer:0,explanation:"AG = [Na⁺] − [Cl⁻] − [HCO₃⁻]. Normal < 12 mEq/L. If elevated → anion-gap metabolic acidosis is present regardless of pH or HCO₃.",page:"Page 15"},
+  {id:"ab5",topic:"Acid/Base",type:"select-all",q:"Select ALL causes of ANION-GAP metabolic acidosis (MUDPILES):",options:["Methanol","Uremia","Diarrhea","Isoniazid toxicity","Renal tubular acidosis","Lactic acidosis"],answers:[0,1,3,5],explanation:"MUDPILES: Methanol, Uremia, DKA, Paraldehyde/Propylene glycol, Isoniazid/Iron/Infection, Lactic acidosis, Ethanol/Ethylene glycol, Salicylates. Diarrhea and RTA are NON-anion gap (USED CARP).",page:"Page 17"},
+  {id:"ab6",topic:"Acid/Base",type:"mc",q:"What is the compensation equation for METABOLIC ACIDOSIS?",options:["PaCO₂ = (1.5 × HCO₃) + 8 (±2)","PaCO₂ = (0.7 × HCO₃) + 21","HCO₃ ↑ by ~1 per 10 mmHg ↑ PaCO₂","HCO₃ ↓ by ~2 per 10 mmHg ↓ PaCO₂"],answer:0,explanation:"Metabolic acidosis compensation (Winters' formula): PaCO₂ anticipated = (1.5 × HCO₃) + 8 (±2). The lungs compensate with respiratory alkalosis (blow off CO₂).",page:"Page 20"},
+  {id:"ab7",topic:"Acid/Base",type:"mc",q:"VIGNETTE: A patient's delta gap sum (AG − 12 + serum HCO₃) = 19 mEq/L. What does this suggest?",options:["Pure anion-gap metabolic acidosis","Mixed AG metabolic acidosis AND non-AG metabolic acidosis","AG acidosis with concurrent primary metabolic alkalosis","Normal acid-base status"],answer:1,explanation:"Sum < 24 mEq/L = mixed AG metabolic acidosis (MUDPILES) AND non-AG metabolic acidosis (USED CARP). The HCO₃ dropped MORE than expected — something else is pulling it down further.",page:"Page 16"},
+  {id:"ab8",topic:"Acid/Base",type:"mc",q:"Carbonic anhydrase inhibitors treat which acid/base disorder?",options:["Metabolic acidosis","Respiratory acidosis","Metabolic alkalosis","Respiratory alkalosis"],answer:2,explanation:"Carbonic anhydrase inhibitors (e.g., acetazolamide) treat metabolic alkalosis — specifically in patients who cannot tolerate volume loading OR who are already volume loaded and still have metabolic alkalosis.",page:"Page 48"},
+  {id:"ab9",topic:"Acid/Base",type:"tf",q:"True or False: Respiratory acidosis is associated with hyperventilation.",options:["True","False"],answer:1,explanation:"False. Respiratory ACIDOSIS = HYPOVENTILATION (↓ breathing → CO₂ builds → pH ↓). Respiratory ALKALOSIS = HYPERVENTILATION (↑ breathing → CO₂ blown off → pH ↑).",page:"Page 55"},
+  {id:"ab10",topic:"Acid/Base",type:"mc",q:"Sodium bicarbonate for metabolic acidosis: when to initiate, goal pH, and dosing formula?",options:["Initiate at pH < 7.30; goal pH 7.40; dose = 1.0 × wt × (24 − HCO₃)","Initiate at pH < 7.20; goal pH ~7.25; dose = 0.5 × wt (kg) × (24 − HCO₃)","Initiate at pH < 7.35; goal pH 7.35; dose = 0.5 × wt × (40 − PaCO₂)","Initiate when HCO₃ < 18; goal HCO₃ 24; dose based on weight alone"],answer:1,explanation:"Sodium bicarb: initiate when pH < 7.20. Goal pH ~7.25 (do NOT normalize). Dose = 0.5 × weight (kg) × (24 − HCO₃). Give ½ of calculated dose over several hours.",page:"Pages 35–36"},
+  {id:"ab11",topic:"Acid/Base",type:"select-all",q:"Select ALL ADRs of sodium bicarbonate:",options:["Hypernatremia","Volume overload","Hypokalemia","Hypocalcemia","Hypophosphatemia","Paradoxical worsening of acidosis"],answers:[0,1,2,3,4,5],explanation:"ALL six are ADRs: hypernatremia, volume overload, hypokalemia, hypocalcemia, hypophosphatemia, and paradoxical worsening of acidosis (especially in respiratory patients where CO₂ cannot be exhaled).",page:"Page 36"},
+  {id:"ab12",topic:"Acid/Base",type:"mc",q:"For acetazolamide (Diamox®): what is the MOA, what should be monitored, and what renal dose adjustment is required?",options:["Blocks Na/H exchanger; monitor Na⁺; avoid if CrCl < 30","Interferes with HCO₃ reabsorption in proximal tubule; recheck ABG ~2h post-dose + monitor K⁺; max Q12H if CrCl 10–15, avoid if CrCl < 10","Inhibits carbonic anhydrase in the loop of Henle; monitor Cl⁻; no renal adjustment needed","Blocks aldosterone; monitor K⁺; halve dose if CrCl < 30"],answer:1,explanation:"Acetazolamide MOA: interferes with HCO₃ reabsorption in the proximal tubule. Monitor: recheck ABG ~2h post-dose, monitor K⁺ closely. Renal adjustment: CrCl 10–15 → max Q12H; CrCl < 10 → avoid if possible. ADEs: electrolyte abnormalities, sulfonamide reactions, acidosis, metallic taste, polyuria, muscle weakness.",page:"Pages 48–49"},
+  {id:"ab13",topic:"Acid/Base",type:"mc",q:"Who qualifies for ammonium chloride, arginine HCl, or HCl therapy in metabolic alkalosis?",options:["Any patient with HCO₃ > 28 mEq/L","Patients with REFRACTORY metabolic alkalosis — initial pH > 7.60 OR failed acetazolamide","Patients who are volume depleted and cannot receive saline","All patients with metabolic alkalosis as first-line after saline"],answer:1,explanation:"Ammonium chloride, arginine HCl, or HCl are reserved for patients with REFRACTORY metabolic alkalosis — specifically those whose initial pH is > 7.60 OR who have failed acetazolamide therapy.",page:"Page 52"},
+  {id:"ab14",topic:"Acid/Base",type:"mc",q:"Why does HCO₃ barely change in ACUTE respiratory disorders but change significantly in CHRONIC?",options:["Because the lungs compensate faster acutely","Because the kidneys take ~2 days to fully respond to a change in respiratory status","Because bicarbonate is consumed by buffering in acute settings","Because PaCO₂ changes more dramatically in chronic settings"],answer:1,explanation:"Kidneys take ~2 days to fully respond. Acute: HCO₃ barely changes (~1 mEq/L per 10 mmHg PaCO₂ change for acidosis; ~2 for alkalosis). Chronic: HCO₃ changes significantly (~4 mEq/L per 10 mmHg for both).",page:"Page 62"},
+  {id:"ab15",topic:"Acid/Base",type:"mc",q:"VIGNETTE: A patient has pH 7.52, PaCO₂ 48, HCO₃ 38. Which disorder and what is the first step in treatment?",options:["Metabolic alkalosis with respiratory compensation; treat with sodium bicarbonate","Respiratory alkalosis; treat with rebreathing","Metabolic alkalosis with respiratory compensation; treat underlying cause, consider saline if volume depleted, or acetazolamide if volume overloaded","Mixed metabolic and respiratory alkalosis; emergent intubation"],answer:2,explanation:"pH high (alkalosis). HCO₃ high (primary metabolic → metabolic alkalosis). PaCO₂ high (compensatory hypoventilation). Primary disorder: metabolic alkalosis. Treatment: underlying cause first. If volume depleted → saline. If volume overloaded/cannot tolerate → acetazolamide. If pH > 7.60 and refractory → ammonium chloride/arginine HCl/HCl.",page:"Pages 42–52"},
+  {id:"ab16",topic:"Acid/Base",type:"mc",q:"What are the available formulations and concentrations of sodium bicarbonate?",options:["Only 8.4% (1 mEq/mL) IV is available","8.4% (1 mEq/mL) IV; 4.2% (0.5 mEq/mL) IV; tablets (3.9 mEq/tab); Bicitra oral (1 mEq/mL)","Only IV formulations; no oral options","8.4% (2 mEq/mL) IV; tablets (5 mEq/tab)"],answer:1,explanation:"Sodium bicarbonate formulations: Inj 8.4% = 1 mEq/mL; Inj 4.2% = 0.5 mEq/mL; tablets = 3.9 mEq HCO₃ per tab; Bicitra (sodium citrate/citric acid) = 1 mEq/mL. IV onset: 15 min, duration 1–2 hrs.",page:"Page 37"},
+
+  // ══════════════════════════════════════════
+  // CKD/GN (14 questions)
+  // ══════════════════════════════════════════
+  {id:"c1",topic:"CKD/GN",type:"mc",q:"What is the blood pressure goal for CKD patients?",options:["< 140/90 mmHg","< 130/80 mmHg","< 120/80 mmHg","< 110/70 mmHg"],answer:2,explanation:"BP goal for CKD patients is < 120/80 mmHg per current guidelines. ACEI or ARB are preferred agents, especially with proteinuria.",page:"Page 18"},
+  {id:"c2",topic:"CKD/GN",type:"mc",q:"Which drug class is first-line for CKD patients with diabetes AND hypertension?",options:["Calcium channel blockers","Beta-blockers","ACE inhibitors or ARBs","Thiazide diuretics"],answer:2,explanation:"ACEIs and ARBs are first-line in diabetic CKD — reduce proteinuria and slow CKD progression. Metformin + SGLT2i are first-line for glycemic control in CKD with diabetes.",page:"Page 18"},
+  {id:"c3",topic:"CKD/GN",type:"mc",q:"CKD is defined as GFR < ___ mL/min/1.73m² for > 3 months OR presence of kidney damage markers. At what GFR does anemia evaluation begin?",options:["GFR < 90; anemia evaluated at GFR < 90","GFR < 60; anemia evaluated at GFR < 60","GFR < 30; anemia evaluated at GFR < 30","GFR < 15; anemia evaluated at GFR < 15"],answer:1,explanation:"CKD defined as GFR < 60 mL/min/1.73m² for > 3 months OR kidney damage markers regardless of GFR. Anemia should be evaluated in all patients with GFR < 60 mL/min.",page:"Pages 5–6"},
+  {id:"c4",topic:"CKD/GN",type:"mc",q:"VIGNETTE: A CKD patient with eGFR 25 mL/min is on metformin. What is the concern and what should be done?",options:["No concern — metformin is safe at all GFR levels","Metformin is contraindicated at eGFR < 30 due to lactic acidosis risk — stop or dose reduce","Metformin causes hyperkalemia at this GFR — add K-binder","Metformin worsens CKD — switch to insulin only"],answer:1,explanation:"Metformin is contraindicated when eGFR < 30 mL/min due to risk of lactic acidosis. Use with caution at eGFR 30–45. SGLT2i + metformin are first-line for DM in CKD but metformin must be stopped at eGFR < 30.",page:"Page 25"},
+  {id:"c5",topic:"CKD/GN",type:"select-all",q:"Select ALL SGLT2 inhibitors listed on the slides for use in CKD:",options:["Canagliflozin (Invokana®)","Dapagliflozin (Farxiga®)","Empagliflozin (Jardiance®)","Bexagliflozin (Brenzavvy®)","Liraglutide (Victoza®)"],answers:[0,1,2,3],explanation:"All four SGLT2 inhibitors are on the slides: canagliflozin, dapagliflozin, empagliflozin, and bexagliflozin. Liraglutide is a GLP-1 RA, not an SGLT2i.",page:"Page 28"},
+  {id:"c6",topic:"CKD/GN",type:"mc",q:"What is finerenone (Kerendia®) and which trials support its use?",options:["Steroidal MRA studied in RALES and EMPHASIS-HF","Non-steroidal MRA studied in FIDELIO-DKD and FIGARO-DKD","SGLT2 inhibitor studied in CREDENCE and DAPA-CKD","ARB studied in RENAAL and IDNT"],answer:1,explanation:"Finerenone (Kerendia®) is a non-steroidal MRA. Studied in FIDELIO-DKD and FIGARO-DKD trials. Used to reduce CKD progression and CV events in CKD with T2DM.",page:"Page 30"},
+  {id:"c7",topic:"CKD/GN",type:"mc",q:"What differentiates NEPHROTIC syndrome from NEPHRITIC syndrome?",options:["Nephrotic: hematuria + HTN; Nephritic: massive proteinuria","Nephrotic: massive proteinuria + edema + hypoalbuminemia; Nephritic: hematuria + HTN + azotemia","Nephrotic: low complement; Nephritic: normal complement","They are the same presentation"],answer:1,explanation:"Nephrotic: massive proteinuria (>3.5g/day), edema, hypoalbuminemia, hyperlipidemia, lipiduria. Nephritic: hematuria (RBC casts), HTN, azotemia, mild-moderate proteinuria.",page:"Pages 60–62"},
+  {id:"c8",topic:"CKD/GN",type:"mc",q:"First-line treatment for FSGS (Focal Segmental Glomerulosclerosis)?",options:["Calcineurin inhibitors (tacrolimus or cyclosporine)","Corticosteroids (prednisone)","Mycophenolate mofetil","Rituximab"],answer:1,explanation:"Corticosteroids (prednisone) are first-line for FSGS. CNIs and MMF are second-line. Steroid contraindications: uncontrolled diabetes, severe psychiatric disorders, severe osteoporosis.",page:"Page 65"},
+  {id:"c9",topic:"CKD/GN",type:"mc",q:"What is the Ponticelli regimen and what condition does it treat?",options:["Methylprednisolone + cyclophosphamide alternating monthly; treats FSGS","Methylprednisolone + chlorambucil (or cyclophosphamide) alternating monthly; treats membranous nephropathy","Prednisone + mycophenolate daily; treats IgA nephropathy","Rituximab + steroids; treats minimal change disease"],answer:1,explanation:"The Ponticelli regimen (alternating monthly cycles of methylprednisolone and chlorambucil or cyclophosphamide) is the classic first-line treatment for membranous nephropathy. CNIs are second-line.",page:"Page 68"},
+  {id:"c10",topic:"CKD/GN",type:"mc",q:"VIGNETTE: A CKD patient on an ACEI develops K⁺ of 5.8 mEq/L. What is appropriate management?",options:["Immediately discontinue the ACEI — never use with hyperkalemia","Manage with dietary K⁺ restriction and/or K⁺ binders; consider sodium bicarb if acidotic — ACEIs are too beneficial to reflexively stop","Switch to a CCB immediately","Add spironolactone to manage the hyperkalemia"],answer:1,explanation:"Mild hyperkalemia from ACEIs/ARBs should be managed with dietary K⁺ restriction, sodium bicarbonate (if acidotic), or potassium binders. ACEIs/ARBs provide significant kidney-protective benefits and should NOT be reflexively discontinued.",page:"Page 20"},
+  {id:"c11",topic:"CKD/GN",type:"mc",q:"Which drugs require DOSE ADJUSTMENT in CKD? (Select the drug that does NOT require adjustment)",options:["Enoxaparin — dose reduce in eGFR < 30","Vancomycin — requires monitoring and dose adjustment","Digoxin — reduce dose in CKD","Amlodipine — requires dose reduction in CKD"],answer:3,explanation:"Amlodipine does NOT require renal dose adjustment. Drugs requiring adjustment in CKD: enoxaparin (avoid or anti-Xa monitoring at eGFR < 30), vancomycin (extended intervals, AUC monitoring), digoxin (reduce dose), fluoroquinolones, opioids (reduce or avoid), and many others.",page:"Page 35"},
+  {id:"c12",topic:"CKD/GN",type:"tf",q:"True or False: In CKD patients with nephrotic syndrome, anticoagulation with warfarin is indicated when serum albumin is < 2 g/dL and the patient has membranous nephropathy.",options:["True","False"],answer:0,explanation:"True. In membranous nephropathy with nephrotic syndrome, warfarin anticoagulation is indicated when albumin < 2 g/dL due to very high thromboembolic risk (loss of coagulation factor inhibitors in urine).",page:"Page 70"},
+  {id:"c13",topic:"CKD/GN",type:"mc",q:"CKD staging by GFR: what is the GFR range for Stage 3a, 3b, and 4?",options:["G3a: 45–59; G3b: 30–44; G4: 15–29","G3a: 60–74; G3b: 45–59; G4: 30–44","G3a: 50–60; G3b: 40–49; G4: 20–39","G3a: 45–59; G3b: 35–44; G4: 20–34"],answer:0,explanation:"CKD GFR staging: G1 ≥ 90, G2 60–89, G3a 45–59, G3b 30–44, G4 15–29, G5 < 15. Dialysis planning discussed at Stage 4 (GFR < 30) with access placement at GFR < 25.",page:"Pages 5–6"},
+  {id:"c14",topic:"CKD/GN",type:"mc",q:"VIGNETTE: A 45M has 4+ proteinuria, edema, albumin 2.1 g/dL, total cholesterol 310, lipid-filled casts in urine. What syndrome does this describe and what is the FIRST treatment step?",options:["Nephritic syndrome — start IV methylprednisolone immediately","Nephrotic syndrome — treat underlying cause, restrict dietary sodium, diuretics for edema, statins for hyperlipidemia","Nephrotic syndrome — start anticoagulation first before anything else","Nephritic syndrome — start oral prednisone"],answer:1,explanation:"This is classic nephrotic syndrome: massive proteinuria (>3.5g/day), hypoalbuminemia, edema, hyperlipidemia, lipiduria (lipid-filled casts). First step: treat underlying cause. Symptomatic: Na restriction + diuretics (edema), statins (hyperlipidemia). Anticoagulation considered if albumin < 2 g/dL.",page:"Pages 60–62"},
+
+  // ══════════════════════════════════════════
+  // RRT (16 questions)
+  // ══════════════════════════════════════════
+  {id:"r1",topic:"RRT",type:"mc",q:"What does the AEIOU mnemonic represent for dialysis indications?",options:["Anemia, Edema, Infection, Overload, Uremia","Acidosis, Electrolytes, Intoxication, Overload, Uremia","Anuria, Encephalopathy, Inflammation, Obstruction, Urine low","Acidosis, Edema, Ischemia, Overload, Urine output"],answer:1,explanation:"AEIOU = Acidosis (severe), Electrolyte imbalances (especially K⁺ and Na⁺), Intoxication (purposeful or accidental overdoses), Overload (SYMPTOMATIC fluid overload), Uremia (SYMPTOMATIC).",page:"Page 5"},
+  {id:"r2",topic:"RRT",type:"mc",q:"Which HD access has LONGEST survival and LOWEST complication rate?",options:["Venous catheter — most easily placed","Synthetic AV graft — most reliable","Native AV fistula — preferred access","All access types have equal survival"],answer:2,explanation:"Native AV fistula: longest survival, lowest complication rates, most cost-effective. Disadvantage: requires 1–2 months to mature. Venous catheter is the LAST resort — highest infection risk.",page:"Page 12"},
+  {id:"r3",topic:"RRT",type:"mc",q:"At what GFR/creatinine thresholds should dialysis ACCESS placement be discussed vs. initiated?",options:["Access placed at GFR < 60; dialysis started at GFR < 30","Initial discussions at Stage 4 (GFR < 30); access placed at GFR < 25 or SCr ≥ 4 mg/dL or 1 year before anticipated start","Access placed only when patient is symptomatic; no GFR threshold","Access placed at GFR < 15; initiated only in acute kidney injury"],answer:1,explanation:"Dialysis planning discussions: Stage 4 CKD (GFR < 30). Dialysis ACCESS placement: GFR < 25, SCr ≥ 4 mg/dL, or approximately 1 year before anticipated dialysis start. Initiation is based on clinical status, not a specific GFR.",page:"Page 6"},
+  {id:"r4",topic:"RRT",type:"mc",q:"Preferred pharmacologic prevention for intradialytic HYPOTENSION?",options:["ARB or carvedilol taken before HD","Midodrine 2.5–10 mg PO 30 min before HD (preferred)","Fludrocortisone 0.5 mg IV during HD","Amlodipine at start of HD session"],answer:1,explanation:"Midodrine 2.5–10 mg PO 30 min before HD is preferred pharmacologic prevention. Fludrocortisone 0.1 mg is an alternative. Antihypertensives should be avoided BEFORE HD (worsens hypotension).",page:"Page 18"},
+  {id:"r5",topic:"RRT",type:"mc",q:"Which antihypertensives treat INTRADIALYTIC HYPERTENSION (rebound HTN after HD)?",options:["ACEIs and metoprolol — most effective for HD patients","ARB, carvedilol, or amlodipine — NOT dialyzed off","Atenolol and lisinopril — ideal for post-HD HTN","Any antihypertensive given during HD"],answer:1,explanation:"ARBs, carvedilol, and amlodipine are NOT dialyzed off — preferred for intradialytic HTN. ACEIs, metoprolol, and atenolol are ENHANCED by HD clearance (dialyzed off), causing rebound HTN.",page:"Page 19"},
+  {id:"r6",topic:"RRT",type:"mc",q:"Drug of choice for preventing HD-related muscle cramps?",options:["Quinine 324 mg daily — first-line","Gabapentin 300 mg PO TIW (DOC, renally dosed)","Vitamin E 400 IU at bedtime","Normal saline 200 mL bolus"],answer:1,explanation:"Gabapentin 300 mg PO TIW (or more frequently, renally dosed) is the DOC for HD muscle cramp prevention. Quinine has an FDA BBW and is second-line. Vitamin E is also an option.",page:"Page 20"},
+  {id:"r7",topic:"RRT",type:"mc",q:"VIGNETTE: A patient with a central venous HD catheter develops bacteremia and is symptomatic at 36 hours on antibiotics. What should be done?",options:["Continue antibiotics for 6 weeks without catheter removal","Remove the catheter","Switch to oral vancomycin","Add an antifungal agent"],answer:1,explanation:"Symptomatic bacteremia at 36 hours → remove the catheter. If stable and asymptomatic → change catheter and continue culture-specific antibiotics for minimum 3 weeks. Most HD catheter infections are gram-positive (S. aureus 31.8%, 40% MRSA).",page:"Page 24"},
+  {id:"r8",topic:"RRT",type:"mc",q:"BIGGEST advantage of peritoneal dialysis over hemodialysis?",options:["Higher solute clearance","Better hemodynamic stability and better preservation of residual kidney function","Lower infection risk","Fewer exchanges per week"],answer:1,explanation:"PD's biggest advantages: better preservation of residual kidney function (the BEST advantage per slide notes) and better hemodynamic stability. HD has higher solute clearance but more rapid decline in residual kidney function.",page:"Page 40"},
+  {id:"r9",topic:"RRT",type:"tf",q:"True or False: Venous catheters are the preferred HD access because they can be used immediately.",options:["True","False"],answer:1,explanation:"False. Venous catheters can be used immediately but are the LAST choice — shortest lifespan, highest complication rates, poor flow rates, and highest infection risk. AV fistula is the preferred access.",page:"Page 12"},
+  {id:"r10",topic:"RRT",type:"select-all",q:"Select ALL advantages of peritoneal dialysis:",options:["Higher solute clearance than HD","Better hemodynamic stability","Better preservation of residual kidney function","No systemic heparinization required","Convenient intraperitoneal drug administration","Less blood loss and iron deficiency"],answers:[1,2,3,4,5],explanation:"PD advantages: better hemodynamic stability, better preservation of residual kidney function, no systemic heparinization, convenient IP drug route, less blood loss. HD has HIGHER solute clearance (not a PD advantage).",page:"Page 40"},
+  {id:"r11",topic:"RRT",type:"mc",q:"Most common organisms in HD CATHETER infections?",options:["Gram-negative rods (E. coli, Pseudomonas)","Gram-positive organisms — S. aureus most common (31.8%), 40% MRSA","Fungi (Candida species)","Anaerobic bacteria"],answer:1,explanation:"HD catheter infections are mostly gram-positive: S. aureus (31.8%, with 40% MRSA), S. epidermidis (15.6%). Empiric therapy must always cover gram-positive organisms.",page:"Page 22"},
+  {id:"r12",topic:"RRT",type:"mc",q:"VIGNETTE: A PD patient presents with abdominal pain and cloudy dialysate effluent. Dialysate WBC 150/µL with 60% PMNs. Diagnosis and preferred antibiotic route?",options:["PD catheter exit-site infection — topical antibiotics","PD peritonitis — preferred route is INTRAPERITONEAL antibiotics, treat for ~21 days","HD vascular access thrombosis — alteplase instillation","Inflow obstruction — reposition catheter"],answer:1,explanation:"PD peritonitis: dialysate WBC > 100/µL with ≥ 50% PMNs + symptoms (abdominal pain, cloudy effluent). Preferred route: intraperitoneal antibiotics (vs IV) for ~21 days. Cover gram-positive AND gram-negative organisms.",page:"Pages 37–38"},
+  {id:"r13",topic:"RRT",type:"mc",q:"What is CRRT (Continuous Renal Replacement Therapy) used for?",options:["Long-term ESRD management instead of HD","Continuous solute/fluid removal in critically ill patients with AKI — better hemodynamic tolerance in unstable patients","Treating peritonitis in PD patients","First-line dialysis for all CKD stage 5 patients"],answer:1,explanation:"CRRT is indicated for continuous solute and/or fluid removal in critically ill patients (usually acute kidney injury). Allows slow, isotonic fluid removal — better hemodynamic tolerance in hemodynamically unstable patients with shock/severe fluid overload. Not a long-term ESRD solution.",page:"Page 42"},
+  {id:"r14",topic:"RRT",type:"mc",q:"Match the CRRT type: SCUF is used when you need to ___",options:["Remove small and large molecular weight waste products with dialysis solution","Prevent or treat volume overload WITHOUT needing waste product removal or pH correction","Continuously remove waste products using convection with substitution solution","Combine diffusive and convective removal simultaneously"],answer:1,explanation:"SCUF (Slow Continuous UltraFiltration): removal of ultrafiltrate at low rates without substitution solution — used when ONLY volume removal is needed, NOT waste product removal or pH correction. CVVH uses convection; CVVHD uses diffusion; CVVHDF combines both.",page:"Page 43"},
+  {id:"r15",topic:"RRT",type:"mc",q:"For drug dosing in RRT, which drugs are POORLY cleared and do NOT need dose adjustment?",options:["Drugs with low molecular weight and not protein-bound","Drugs with high molecular weight, highly protein-bound, OR very large volume of distribution","All drugs need dose adjustment in RRT","Only renally-eliminated drugs need adjustment"],answer:1,explanation:"Drugs with HIGH molecular weight, highly protein-bound, or very large Vd are poorly cleared by RRT and generally do NOT need adjustment. Drugs with LOW molecular weight and NOT protein-bound will likely be cleared and DO need dose adjustment.",page:"Page 45"},
+  {id:"r16",topic:"RRT",type:"mc",q:"Acute treatment for vascular access THROMBOSIS (catheter only)?",options:["Immediate surgical removal","Forced saline flush then instillation of alteplase (thrombolytic)","Systemic anticoagulation with IV heparin","Watchful waiting 24 hours"],answer:1,explanation:"Catheter thrombosis: forced saline flush followed by instillation of a thrombolytic (alteplase). Between HD sessions: catheter-locking solutions with UFH, rt-PA, or sodium citrate. Warfarin/anti-platelet agents used for graft/fistula thrombosis prevention.",page:"Page 21"},
+
+  // ══════════════════════════════════════════
+  // MBD (18 questions)
+  // ══════════════════════════════════════════
+  {id:"m1",topic:"MBD",type:"mc",q:"A patient has serum calcium 7.8 mg/dL and albumin 2.3 g/dL. Calculate the corrected calcium.",options:["7.8 mg/dL","8.5 mg/dL","9.2 mg/dL","10.1 mg/dL"],answer:2,explanation:"Corrected Ca = 7.8 + 0.8 × (4 − 2.3) = 7.8 + 1.36 = 9.16 ≈ 9.2 mg/dL. Formula: Measured Ca + 0.8 × (4 − albumin). Normal range: 8.5–10.5 mg/dL.",page:"Pages 9–11"},
+  {id:"m2",topic:"MBD",type:"mc",q:"Which regulators of calcium homeostasis are correct? (match the hormone to its action)",options:["PTH: inhibits bone resorption; Calcitonin: increases GI absorption; Vitamin D: decreases renal reabsorption","PTH: stimulates bone resorption + ↑ renal Ca reabsorption + ↑ vitamin D activation; Calcitonin: inhibits osteoclast bone resorption; Vitamin D: ↑ GI Ca absorption","PTH: only acts on kidneys; Calcitonin: primary regulator of Ca; Vitamin D: only acts on bone","All three hormones work exclusively in the GI tract"],answer:1,explanation:"PTH: stimulates Ca release from bone, increases renal tubular Ca reabsorption, enhances GI absorption via ↑ vitamin D activation. Calcitonin: inhibits osteoclastic bone resorption. Vitamin D: increases GI Ca absorption, indirectly releases Ca from bone, reduces renal excretion.",page:"Page 7"},
+  {id:"m3",topic:"MBD",type:"mc",q:"Fastest onset hypercalcemia treatment?",options:["Pamidronate (2 days)","Zoledronate (1–2 days)","Calcitonin (1–2 hours)","Denosumab (9 days)"],answer:2,explanation:"Calcitonin has fastest onset at 1–2 hours. Inhibits bone resorption and reduces renal tubular reabsorption of calcium. Tachyphylaxis limits long-term use. Dose: 4 units/kg q12h SC/IM.",page:"Page 19"},
+  {id:"m4",topic:"MBD",type:"select-all",q:"Select ALL drugs causing DRUG-INDUCED hypocalcemia:",options:["Loop diuretics (furosemide)","Thiazide diuretics","Bisphosphonates","Cinacalcet","Phenobarbital","Aminoglycosides"],answers:[0,2,3,4,5],explanation:"Loop diuretics (NOT thiazides — thiazides cause hypercalcemia), bisphosphonates, cinacalcet, phenobarbital/phenytoin (catabolize vitamin D), and aminoglycosides (→ hypomagnesemia → hypocalcemia) all lower calcium.",page:"Pages 14, 25"},
+  {id:"m5",topic:"MBD",type:"mc",q:"CATS mnemonic for hypocalcemia stands for:",options:["Coma, Ataxia, Tachycardia, Seizures","Convulsions, Arrhythmias, Tetany, Stridor and Spasms","Cramping, Acidosis, Tremor, Syncope","Confusion, Agitation, Tachypnea, Sweating"],answer:1,explanation:"CATS = Convulsions (tonic-clonic seizures), Arrhythmias (prolonged QT, bradycardia, hypotension), Tetany (paresthesia, muscle cramps, laryngeal bronchospasm), Stridor and Spasms.",page:"Page 26"},
+  {id:"m6",topic:"MBD",type:"mc",q:"How do you treat ACUTE symptomatic hypocalcemia IV?",options:["Calcium chloride 3g IV over 5 min — fastest option","Calcium gluconate 2–3g IV over 10–30 min followed by continuous infusion 0.5–2 mg/kg/hr","Oral calcium carbonate 3g immediately","Normal saline 1L bolus to dilute serum phosphate"],answer:1,explanation:"Acute symptomatic hypocalcemia: calcium gluconate 2–3g IV over 10–30 min → continuous infusion 0.5–2 mg/kg/hr. Do NOT infuse faster than 60 mg elemental Ca/min (cardiac risk). Do NOT mix with bicarb or phosphate (precipitation). Monitor Ca every 4–6 hours.",page:"Pages 29–30"},
+  {id:"m7",topic:"MBD",type:"mc",q:"VIGNETTE: MJ is 73F with ESRD on HD. Labs: Ca = 8.1, Phos = 7.8, PTH = 800, 25(OH)D = 10 ng/mL. Most appropriate INITIAL therapy?",options:["Calcitriol 0.25 mcg PO daily","Cinacalcet 30 mg PO daily","Sevelamer 800 mg PO TID with meals","Calcium carbonate 500 mg PO TID with meals"],answer:2,explanation:"Step 1 is always a phosphate binder. Ca is 8.1 (low-normal) → sevelamer (non-calcium) is preferred for ESRD. Vitamin D is step 2 after phosphate is controlled. Starting vitamin D when phosphate is high worsens vascular calcification.",page:"Pages 73–74"},
+  {id:"m8",topic:"MBD",type:"tf",q:"True or False: Calcium acetate (PhosLo®) is the preferred first-line phosphate binder.",options:["True","False"],answer:0,explanation:"True. Calcium acetate is the usual first-line phosphate binder. Calcium carbonate is cheaper but requires acidic environment. Non-calcium binders (sevelamer, lanthanum) are first line ONLY if corrected calcium ≥ 10.5 mg/dL.",page:"Page 61"},
+  {id:"m9",topic:"MBD",type:"mc",q:"The TWO primary factors for selecting a phosphate binder are:",options:["PTH level and patient preference","Serum calcium level and cost","Phosphorus level and route of administration","Dialysis status and pill burden"],answer:1,explanation:"The two primary drivers of phosphate binder selection are serum calcium level and cost. If Ca ≥ 10.5 → non-calcium binder. Calcium carbonate is cheapest but most raises calcium. Calcium acetate (PhosLo) is usual first-line.",page:"Page 61"},
+  {id:"m10",topic:"MBD",type:"mc",q:"Monitoring goals for CKD Stage 3 vs ESRD — which is correct for PTH?",options:["CKD 3: PTH 130–585 pg/mL; ESRD: PTH 35–70 pg/mL","CKD 3: PTH 35–70 pg/mL (normal); ESRD: PTH 130–585 pg/mL (2–9x upper normal)","CKD 3: PTH < 100 pg/mL; ESRD: PTH < 200 pg/mL","CKD 3: same PTH goal as ESRD"],answer:1,explanation:"PTH goals: CKD 3 → normal range 35–70 pg/mL; CKD 4 → normal range; CKD 5 → normal range; ESRD → 2–9x upper normal limit (130–585 pg/mL). Phosphorus goal: CKD 3–5 → 2.7–4.6 mg/dL; ESRD → 'towards normal' 3.5–5.5 mg/dL. Calcium: 8.5–10.5 mg/dL for all stages.",page:"Page 53"},
+  {id:"m11",topic:"MBD",type:"mc",q:"CKD-MBD pathophysiology: what is the INITIAL trigger as GFR declines?",options:["Decreased PTH → leading to hypercalcemia","Kidneys cannot clear phosphate → ↑ phosphate → inhibits vitamin D activation + complexes with Ca → ↓ Ca → ↑ PTH → secondary hyperparathyroidism","Decreased vitamin D → leading directly to bone disease","Increased calcium → suppresses PTH → bone disease"],answer:1,explanation:"CKD-MBD cascade: ↓ GFR → ↑ phosphate (can't be cleared) → inhibits 1α-hydroxylase (↓ vitamin D activation) + precipitates with free Ca (↓ Ca) → ↑ PTH (secondary hyperparathyroidism) → PTH tries to restore Ca by bone resorption → over time: bone demineralization + vascular calcification.",page:"Pages 47–50"},
+  {id:"m12",topic:"MBD",type:"mc",q:"What phosphorus level requires IV (not oral) replacement?",options:["< 2.5 mg/dL","< 2.0 mg/dL","< 1.9 mg/dL","< 1.6 mg/dL"],answer:3,explanation:"< 1.6 mg/dL → 30 mmol IV q6h. Levels 1.6–1.9 → 30 mmol IV or 250 mg oral q6h × 4 doses. Levels 2–2.5 → 15 mmol IV or 250 mg oral q6h × 2 doses.",page:"Page 43"},
+  {id:"m13",topic:"MBD",type:"mc",q:"When to use K-phosphate vs Na-phosphate for IV replacement?",options:["K-phos if K⁺ > 3.5 mEq/L; Na-phos if K⁺ < 3.5","K-phos if K⁺ < 3.5 mEq/L; Na-phos if K⁺ > 3.5","Always use Na-phos to avoid hyperkalemia","Choose based on phosphorus level, not potassium"],answer:1,explanation:"K-phosphate: when serum K⁺ < 3.5 mEq/L (patient is hypokalemic → gives K and P together). Na-phosphate: when K⁺ > 3.5 mEq/L (avoid worsening hyperkalemia).",page:"Page 41"},
+  {id:"m14",topic:"MBD",type:"tf",q:"True or False: Vitamin D should NOT be initiated if corrected calcium > 9.5 mg/dL.",options:["True","False"],answer:0,explanation:"True. Do NOT initiate vitamin D if Ca > 9.5 mg/dL. Reduce dose if Ca 9.5–10.2 mg/dL. Discontinue if Ca > 10.2 mg/dL. Common ADEs of all active vitamin D agents: hypercalcemia, hyperphosphatemia, GI effects (N/V/D) in > 10% of patients.",page:"Page 69"},
+  {id:"m15",topic:"MBD",type:"mc",q:"MOA of calcimimetics and which agents are available?",options:["Activate vitamin D receptors → suppress PTH; agents: calcitriol, paricalcitol","Increase sensitivity of calcium-sensing receptor on parathyroid cells → ↓ PTH; agents: cinacalcet (PO) and etalcalcitide (IV post-HD)","Block GI phosphate absorption; agents: sevelamer and lanthanum","Inhibit osteoclast activity; agents: pamidronate and zoledronate"],answer:1,explanation:"Calcimimetics increase sensitivity of the Ca-sensing receptor on parathyroid chief cells → increased negative feedback → ↓ PTH secretion. Agents: cinacalcet (Sensipar®, PO) and etalcalcitide (Parsabiv®, IV given after HD). CI: do NOT start if Ca < 8.5 mg/dL. Most common ADEs: N/V.",page:"Page 70"},
+  {id:"m16",topic:"MBD",type:"mc",q:"CKD-MBD treatment steps in correct order:",options:["Calcimimetic → Vitamin D → Phosphate binder → Parathyroidectomy","Phosphate binder → Vitamin D (if PTH still elevated) → Calcimimetic → Parathyroidectomy (PTH > 800)","Vitamin D → Phosphate binder → Calcimimetic → Parathyroidectomy","Parathyroidectomy → Calcimimetic → Vitamin D → Phosphate binder"],answer:1,explanation:"Steps: (1) Phosphate binder → (2) Add vitamin D if PTH remains elevated and Ca allows → (3) Add calcimimetic when max vitamin D reached → (4) Parathyroidectomy if PTH > 800 ng/mL despite max medical therapy.",page:"Pages 73–74"},
+  {id:"m17",topic:"MBD",type:"mc",q:"VIGNETTE: A patient's calcium is HIGH. Which therapy modifications are appropriate?",options:["Change to calcium-based phosphate binder","Increase vitamin D dose","Change to non-calcium binder AND stop/decrease vitamin D AND start/increase calcimimetic","Add more cinacalcet only"],answer:2,explanation:"If Ca HIGH: (1) switch to non-calcium phosphate binder, (2) stop/decrease vitamin D, (3) start/increase calcimimetic. Always consider Ca/Phos/PTH trends together — never in isolation.",page:"Page 74"},
+  {id:"m18",topic:"MBD",type:"mc",q:"What are the common ADEs of ALL active vitamin D agents (calcitriol, paricalcitol, doxercalciferol)?",options:["Hypocalcemia, hyperphosphatemia, weight gain","Hypercalcemia, hyperphosphatemia, GI effects (N/V/D) in >10% of patients","Hypokalemia, bradycardia, rash","Anemia, leukopenia, thrombocytopenia"],answer:1,explanation:"All active vitamin D sterols share common ADEs: hypercalcemia (most important — monitor!), hyperphosphatemia, GI adverse effects (N/V/D) in > 10% of patients. Calcitriol also has contraindications of hypercalcemia and vitamin D toxicity, with a warning of digitalis toxicity potentiated by hypercalcemia.",page:"Page 68"},
+
+  // ══════════════════════════════════════════
+  // TRANSPLANT (18 questions)
+  // ══════════════════════════════════════════
+  {id:"t1",topic:"Transplant",type:"mc",q:"Most common 3-drug maintenance immunosuppression regimen post-kidney transplant?",options:["Cyclosporine + Azathioprine + Prednisone","Tacrolimus + Mycophenolate + Prednisone","Sirolimus + Mycophenolate + Methylprednisolone","Tacrolimus + Azathioprine + Sirolimus"],answer:1,explanation:"Most common: Tacrolimus + Mycophenolate + Prednisone (CNI + antimetabolite + corticosteroid). 3-drug regimen used throughout the life of the transplanted organ.",page:"Page 14"},
+  {id:"t2",topic:"Transplant",type:"mc",q:"Cyclosporine causes ___ while tacrolimus causes ___?",options:["Alopecia; hirsutism","Hirsutism (unwanted hair growth); alopecia (hair loss/thinning)","Both cause hirsutism equally","Neither affects hair"],answer:1,explanation:"Cyclosporine causes hirsutism (++ unwanted hair growth). Tacrolimus causes alopecia (hair thinning/loss). Also: tacrolimus causes MORE hyperglycemia and neurotoxicity than cyclosporine. Class note: 'V. Rava hand shakes' = resting hand tremors with tacrolimus.",page:"Page 15"},
+  {id:"t3",topic:"Transplant",type:"mc",q:"VIGNETTE: LD is 3 weeks post-transplant on TAC+MMF+Pred with 3 days of diarrhea. Best management?",options:["Discontinue tacrolimus and start cyclosporine","Decrease mycophenolate to 500mg BID and/or switch to azathioprine","Increase prednisone dose","Stop all immunosuppression temporarily"],answer:1,explanation:"Diarrhea is mycophenolate's primary ADE (++ severity). First: reduce MMF to 500mg BID, or switch to azathioprine (less diarrhea). Class note confirms 'B and C are both potential options — if dose reduction doesn't work, switch to AZA.'",page:"Page 20"},
+  {id:"t4",topic:"Transplant",type:"mc",q:"What is the MOA of corticosteroids as immunosuppressants in transplant?",options:["Bind to FKBP-12 to inhibit mTOR kinase","Prevent production of cytokines, growth factors, vasoactive substances, and adhesion molecules by inhibiting transcription factors","Deplete T-cells through complement-mediated cell lysis","Block the IL-2 receptor to prevent lymphocyte activation"],answer:1,explanation:"Corticosteroids work by inhibiting transcription factors → prevent production of cytokines, growth factors, vasoactive substances, and adhesion molecules. High-dose ADEs: HTN, hyperglycemia, mood swings, hallucinations. Low-dose ADEs: adrenal insufficiency, GERD, hyperglycemia, HTN, osteoporosis.",page:"Page 18"},
+  {id:"t5",topic:"Transplant",type:"tf",q:"True or False: Thymoglobulin® is a lymphocyte-depleting induction agent.",options:["True","False"],answer:0,explanation:"True. Thymoglobulin® (anti-lymphocyte globulin) = complement-mediated cell lysis of T-cells — LYMPHOCYTE DEPLETING. Basiliximab = NON-depleting (blocks IL-2 receptor). Alemtuzumab = depleting (binds CD52 on B and T cells). Corticosteroids = non-depleting.",page:"Page 13"},
+  {id:"t6",topic:"Transplant",type:"mc",q:"BBW for sirolimus and everolimus?",options:["Increased risk of new-onset diabetes","Hepatic artery thrombosis (sirolimus) and renal artery thrombosis (everolimus) if used within 30 days of transplant","Severe nephrotoxicity requiring discontinuation","Increased PJP risk"],answer:1,explanation:"BBW: sirolimus → hepatic artery thrombosis within 30 days of transplant; everolimus → renal artery thrombosis. ADEs: proteinuria, anemia, impaired wound healing, hyperlipidemia, mouth ulcers.",page:"Page 17"},
+  {id:"t7",topic:"Transplant",type:"select-all",q:"Select ALL CYP450 INHIBITORS (↑ CNI/mTOR levels):",options:["Azole antifungals","Rifampin","Diltiazem and verapamil","Erythromycin","St. John's Wort","Protease inhibitors"],answers:[0,2,3,5],explanation:"CYP450 inhibitors ↑ CNI/mTOR levels: azole antifungals, diltiazem/verapamil, erythromycin, protease inhibitors. Rifampin and St. John's Wort are INDUCERS that ↓ levels.",page:"Page 19"},
+  {id:"t8",topic:"Transplant",type:"mc",q:"Which drug combination is DANGEROUS with azathioprine?",options:["Azathioprine + Mycophenolate","Azathioprine + Prednisone","Azathioprine + Allopurinol or Febuxostat","Azathioprine + Tacrolimus"],answer:2,explanation:"Allopurinol and febuxostat inhibit xanthine oxidase → markedly ↑ azathioprine levels → severe bone marrow toxicity. Also: warfarin interacts with azathioprine (decreased anticoagulant effect). Mycophenolate + aluminum/magnesium antacids → ↓ MMF absorption.",page:"Page 19"},
+  {id:"t9",topic:"Transplant",type:"mc",q:"What is the mycophenolate drug interaction to know?",options:["Metoprolol decreases MMF levels","Aluminum/magnesium-containing antacids decrease MMF absorption","Warfarin increases MMF toxicity","Tacrolimus doubles MMF blood levels"],answer:1,explanation:"Mycophenolate drug interaction: aluminum and magnesium-containing antacids decrease MMF absorption. Clinically important — separate administration or avoid these antacids in transplant patients on MMF.",page:"Page 19"},
+  {id:"t10",topic:"Transplant",type:"mc",q:"Hyperacute vs Acute vs Chronic rejection — correct time frames?",options:["Hyperacute: days to weeks; Acute: months to years; Chronic: > 5 years","Hyperacute: minutes to days; Acute: days to years; Chronic: months to years","Hyperacute: minutes only; Acute: 1–3 months; Chronic: > 1 year","Hyperacute and acute occur at the same time; Chronic is > 5 years"],answer:1,explanation:"Hyperacute: minutes to days (alloantibody/complement mediated — irreversible). Acute: days to years (T-cell and/or antibody mediated). Chronic: months to years (T-cell and/or antibody mediated — fibrosis/vascular injury). Severity of cellular rejection described by Banff criteria (Ia–III).",page:"Page 24"},
+  {id:"t11",topic:"Transplant",type:"mc",q:"Which PJP prophylaxis requires checking G6PD BEFORE initiating?",options:["TMP/SMX (Bactrim)","Atovaquone","Dapsone","Pentamidine inhalation"],answer:2,explanation:"Dapsone requires G6PD deficiency testing — patients with G6PD deficiency risk hemolytic anemia. TMP/SMX is first-line (1 DS 3x/week or 1 SS daily). Atovaquone 1500 mg daily and pentamidine inhalation 150–300 mg every 30 days do NOT require G6PD testing. Duration: 6 months to lifelong depending on organ and IS regimen.",page:"Page 38"},
+  {id:"t12",topic:"Transplant",type:"mc",q:"CMV serostatus: which poses HIGHEST risk and what is the drug of choice for universal prevention?",options:["D−/R− highest risk; ganciclovir IV","D+/R− highest risk; valganciclovir 900 mg PO daily","D+/R+ highest risk; acyclovir PO","D−/R+ highest risk; TMP/SMX"],answer:1,explanation:"D+/R− = HIGHEST RISK (recipient has no immunity; receives kidney with latent CMV). Risk hierarchy: D+/R− > D+/R+ > D−/R+ > D−/R−. Universal prevention: valganciclovir 900 mg PO daily. ADEs: anemia, neutropenia, GI effects. 'Mini-dosing' at 450 mg reduces neutropenia.",page:"Pages 39–40"},
+  {id:"t13",topic:"Transplant",type:"mc",q:"First-line treatment for BK virus nephropathy?",options:["Valganciclovir 900 mg PO daily","TMP/SMX prophylaxis","Reduction in immunosuppression","IV ganciclovir"],answer:2,explanation:"First-line for BK virus: reduction in immunosuppression. No specific antiviral has proven efficacy. BK viremia → allograft nephropathy in 50% → graft loss in ~46%. Screen monthly × first 3–6 months, then every 3 months × first year.",page:"Page 41"},
+  {id:"t14",topic:"Transplant",type:"mc",q:"Predominant mechanism of CNI nephrotoxicity?",options:["Direct tubular toxicity","Immune-mediated glomerulonephritis","Renal vasoconstriction of the afferent arteriole → ↓ blood flow up to 40% → ↓ GFR up to 30%","Increased tubular creatinine secretion"],answer:2,explanation:"CNI nephrotoxicity: renal vasoconstriction of the afferent arteriole → ↑ renal vascular resistance → ↓ renal blood flow by up to 40% → ↓ GFR by up to 30%. Two types: acute (reversible, dose-dependent, seen early) and chronic nephropathy (more common).",page:"Page 44"},
+  {id:"t15",topic:"Transplant",type:"mc",q:"Post-transplant HTN: causes, first-line treatment, and what to AVOID early?",options:["Cause: CNIs only; First-line: ACEIs; Avoid: CCBs","Causes: impaired graft function + CNIs + corticosteroids; First-line: dihydropyridine CCBs; Avoid ACEIs/ARBs first 1–3 months","Causes: CNIs only; First-line: beta-blockers; No restrictions","Causes: mycophenolate; First-line: ARBs; Avoid CCBs"],answer:1,explanation:"Post-transplant HTN causes: impaired kidney graft function, CNIs, and/or corticosteroids. First-line: dihydropyridine calcium channel blockers. ACEIs/ARBs usually AVOIDED first 1–3 months; started later in patients developing proteinuria.",page:"Page 46"},
+  {id:"t16",topic:"Transplant",type:"mc",q:"PTDM: how do corticosteroids vs CNIs cause diabetes differently?",options:["Both inhibit insulin production equally","Corticosteroids: induce insulin resistance + impair peripheral glucose uptake; CNIs (especially tacrolimus): inhibit insulin PRODUCTION","Corticosteroids: inhibit insulin production; CNIs: cause insulin resistance","Both cause insulin resistance through the same mechanism"],answer:1,explanation:"Corticosteroids: induce insulin resistance and impair peripheral glucose uptake. CNIs (especially tacrolimus > cyclosporine): appear to inhibit insulin production. Treatment: most patients require insulin; DPP-4i and SGLT2i also commonly used; GLP-1 RAs increasing (but GI ADEs overlap with MMF).",page:"Page 48"},
+  {id:"t17",topic:"Transplant",type:"mc",q:"Post-transplant hyperlipidemia: what causes it and which statins are commonly used?",options:["Only corticosteroids worsen lipids; use simvastatin only","Exacerbated by corticosteroids, CNIs, AND mTORs; atorvastatin, pravastatin, and rosuvastatin are commonly used","Only mTORs cause hyperlipidemia; use fibrates instead","Hyperlipidemia is not a concern post-transplant"],answer:1,explanation:"Post-transplant hyperlipidemia exacerbated by: corticosteroids, CNIs, AND mTOR inhibitors. Aggressive lipid lowering may also promote graft survival. Atorvastatin, pravastatin, and rosuvastatin are commonly used (HMG-CoA reductase inhibitors also have immunomodulatory effects on MHC expression and T-cell activation).",page:"Page 47"},
+  {id:"t18",topic:"Transplant",type:"mc",q:"Which malignancy is most common post-kidney transplant and what is PTLD associated with?",options:["PTLD is most common; PTLD is associated with CMV","Skin cancer (>20% within 10 years) is most common; PTLD is associated with EBV (Epstein-Barr Virus)","Colon cancer is most common; PTLD is associated with BK virus","Lung cancer is most common; mTORs prevent all malignancy"],answer:1,explanation:"Skin cancer (basal cell, squamous cell, melanoma) is MOST COMMON — seen in >20% within 10 years. PTLD (Post-Transplant Lymphoproliferative Disorder) is a type of lymphoma in transplant recipients — associated with EBV and dependent on the net state of immunosuppression. mTOR inhibitors have theoretical benefit against malignancy (3–5× increased overall risk).",page:"Page 49"},
+];
+
+
+const TOPICS = ["Anemia","Acid/Base","CKD/GN","RRT","MBD","Transplant"];
+const TM = {
+  "Anemia":    {color:"#FF6B6B", light:"rgba(255,107,107,0.1)", icon:"🩸"},
+  "Acid/Base": {color:"#4ECDC4", light:"rgba(78,205,196,0.1)",  icon:"⚗️"},
+  "CKD/GN":   {color:"#45B7D1", light:"rgba(69,183,209,0.1)",  icon:"🫘"},
+  "RRT":       {color:"#96CEB4", light:"rgba(150,206,180,0.1)", icon:"💧"},
+  "MBD":       {color:"#DDA0DD", light:"rgba(221,160,221,0.1)", icon:"🦴"},
+  "Transplant":{color:"#98D898", light:"rgba(152,216,152,0.1)", icon:"🫀"},
+};
+
+let selTopics = [...TOPICS];
+let qCount = 10;
+let questions = [];
+let current = 0;
+let answers = {};
+let selOpts = [];
+let submitted = false;
+let letters = ["A","B","C","D","E","F"];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function getAvailable() {
+  return ALL_QUESTIONS.filter(q => selTopics.includes(q.topic)).length;
+}
+
+function updateCountDisplay() {
+  const avail = getAvailable();
+  const actual = Math.min(qCount, avail);
+  document.getElementById("q-count-display").textContent = actual + " of " + avail;
+  document.getElementById("start-btn").disabled = selTopics.length === 0 || avail === 0;
+  updateSegCtrl();
+}
+
+function updateSegCtrl() {
+  const avail = getAvailable();
+  const counts = [5,10,15,20,25,avail].filter((v,i,a) => a.indexOf(v) === i && v <= avail && v > 0);
+  const seg = document.getElementById("seg-ctrl");
+  seg.innerHTML = counts.map(n => {
+    const label = n === avail ? "All" : n;
+    return `<button class="seg-btn${qCount===n?" active":""}" onclick="setQCount(${n},this)">${label}</button>`;
+  }).join("");
+}
+
+function setQCount(n, btn) {
+  qCount = n;
+  document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  updateCountDisplay();
+}
+
+function toggleTopic(t) {
+  if (selTopics.includes(t)) {
+    if (selTopics.length === 1) return;
+    selTopics = selTopics.filter(x => x !== t);
+  } else {
+    selTopics.push(t);
+  }
+  renderTopicList();
+  updateCountDisplay();
+}
+
+function renderTopicList() {
+  const avail = getAvailable();
+  document.getElementById("total-q-count").textContent = avail + " total questions";
+  const m = TM;
+  document.getElementById("topic-list").innerHTML = TOPICS.map(t => {
+    const active = selTopics.includes(t);
+    const cnt = ALL_QUESTIONS.filter(q => q.topic === t).length;
+    return `<div class="row" onclick="toggleTopic('${t}')">
+      <span class="row-icon">${m[t].icon}</span>
+      <span class="row-name" style="color:${active?m[t].color:'#1C1C1E'}">${t}</span>
+      <span class="row-meta">${cnt}q</span>
+      <div class="check ${active?"check-on":"check-off"}"></div>
+    </div>`;
+  }).join("");
+}
+
+function showScreen(id) {
+  ["menu-screen","quiz-screen","results-screen"].forEach(s => {
+    document.getElementById(s).style.display = s === id ? "block" : "none";
+  });
+  window.scrollTo(0,0);
+}
+
+function goMenu() { showScreen("menu-screen"); renderTopicList(); updateCountDisplay(); }
+
+function startQuiz() {
+  const pool = ALL_QUESTIONS.filter(q => selTopics.includes(q.topic));
+  const limit = Math.min(qCount, pool.length);
+  questions = shuffle(pool).slice(0, limit).map(q => {
+    if (q.type === "mc" || q.type === "tf") {
+      const mapped = q.options.map((o,i) => ({t:o,i}));
+      const sh = shuffle(mapped);
+      return {...q, options: sh.map(x=>x.t), answer: sh.findIndex(x=>x.i===q.answer)};
+    }
+    if (q.type === "select-all") {
+      const mapped = q.options.map((o,i) => ({t:o,i}));
+      const sh = shuffle(mapped);
+      return {...q, options: sh.map(x=>x.t), answers: q.answers.map(a=>sh.findIndex(x=>x.i===a))};
+    }
+    return q;
+  });
+  current = 0; answers = {}; selOpts = []; submitted = false;
+  showScreen("quiz-screen");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  const answered = answers[q.id] !== undefined;
+  const totalAnswered = Object.keys(answers).length;
+  const totalCorrect = Object.values(answers).filter(a=>a.correct).length;
+  const tm = TM[q.topic] || {};
+  const isVignette = q.q.startsWith("VIGNETTE");
+  const isSelectAll = q.type === "select-all";
+
+  document.getElementById("q-progress").textContent = (current+1) + " / " + questions.length;
+  document.getElementById("q-topic-nav").textContent = q.topic;
+
+  const scorePct = totalAnswered > 0 ? Math.round((totalCorrect/totalAnswered)*100) : null;
+  const scoreEl = document.getElementById("running-score");
+  scoreEl.textContent = scorePct !== null ? scorePct + "%" : "—";
+  scoreEl.style.color = scorePct === null ? "#C7C7CC" : scorePct >= 70 ? "#30D158" : "#FF9F0A";
+
+  const progPct = ((current + (answered ? 1 : 0)) / questions.length) * 100;
+  document.getElementById("prog-bar").style.width = progPct + "%";
+
+  document.getElementById("stat-correct").textContent = totalCorrect;
+  document.getElementById("stat-wrong").textContent = totalAnswered - totalCorrect;
+  document.getElementById("stat-left").textContent = questions.length - totalAnswered;
+
+  // Meta tags
+  let metaHTML = `<span class="tag" style="background:${tm.light};color:${tm.color}">${tm.icon} ${q.topic}</span>`;
+  if (isSelectAll) metaHTML += `<span class="tag" style="background:rgba(255,159,10,0.1);color:#FF9F0A">Select All</span>`;
+  if (isVignette) metaHTML += `<span class="tag" style="background:rgba(88,86,214,0.1);color:#5856D6">Vignette</span>`;
+  if (q.type === "tf") metaHTML += `<span class="tag" style="background:rgba(10,132,255,0.1);color:#0A84FF">T/F</span>`;
+  document.getElementById("q-meta").innerHTML = metaHTML;
+
+  const qText = document.getElementById("q-text");
+  qText.textContent = isVignette ? q.q.replace("VIGNETTE: ","") : q.q;
+  qText.className = "q-text" + (isVignette ? " vignette" : "");
+
+  // Hint
+  const hint = document.getElementById("q-hint");
+  hint.style.display = isSelectAll && !answered ? "block" : "none";
+  document.getElementById("sel-count").textContent = selOpts.length > 0 ? "· " + selOpts.length + " selected" : "";
+
+  // Options
+  const container = document.getElementById("options-container");
+  container.innerHTML = q.options.map((opt, idx) => {
+    const state = getOptState(q, idx);
+    const eff = answered ? state : (selOpts.includes(idx) ? "selected" : "default");
+    const btnCls = "opt-btn" + (eff !== "default" ? " " + eff : "");
+    const letCls = "opt-letter" + (eff !== "default" ? " " + eff : "");
+    const icon = state === "correct" ? "✓" : state === "wrong" ? "✗" : state === "missed" ? "!" : letters[idx];
+    return `<button class="${btnCls}" onclick="handleOpt(${idx})" ${answered?"disabled":""}><div class="${letCls}">${icon}</div><span style="flex:1">${opt}</span></button>`;
+  }).join("");
+
+  // Submit btn
+  const subBtn = document.getElementById("submit-btn");
+  if (isSelectAll && !answered) {
+    subBtn.style.display = "block";
+    subBtn.disabled = selOpts.length === 0;
+  } else {
+    subBtn.style.display = "none";
+  }
+
+  // Explanation
+  document.getElementById("exp-card").style.display = "none";
+  document.getElementById("next-btn").style.display = "none";
+}
+
+function getOptState(q, idx) {
+  const ans = answers[q.id];
+  if (!ans) return selOpts.includes(idx) ? "selected" : "default";
+  if (q.type === "select-all") {
+    const isCA = q.answers.includes(idx);
+    const wasSel = ans.selected && ans.selected.includes(idx);
+    if (isCA && wasSel) return "correct";
+    if (isCA && !wasSel) return "missed";
+    if (!isCA && wasSel) return "wrong";
+    return "default";
+  }
+  if (idx === q.answer) return "correct";
+  if (idx === ans.selected) return "wrong";
+  return "default";
+}
+
+function handleOpt(idx) {
+  const q = questions[current];
+  if (answers[q.id] !== undefined) return;
+  if (q.type === "select-all") {
+    if (submitted) return;
+    if (selOpts.includes(idx)) selOpts = selOpts.filter(i => i !== idx);
+    else selOpts.push(idx);
+    renderQuestion();
+    return;
+  }
+  const correct = idx === q.answer;
+  answers[q.id] = {selected: idx, correct};
+  showExplanation();
+  renderQuestion();
+}
+
+function submitSelectAll() {
+  const q = questions[current];
+  const cSet = new Set(q.answers), sSet = new Set(selOpts);
+  const correct = q.answers.every(a=>sSet.has(a)) && selOpts.every(a=>cSet.has(a));
+  answers[q.id] = {selected: [...selOpts], correct};
+  submitted = true;
+  showExplanation();
+  renderQuestion();
+}
+
+function showExplanation() {
+  const q = questions[current];
+  const ans = answers[q.id];
+  const expCard = document.getElementById("exp-card");
+  expCard.style.display = "block";
+  document.getElementById("exp-icon").textContent = ans.correct ? "✅" : "❌";
+  document.getElementById("exp-result").textContent = ans.correct ? "Correct!" : "Incorrect";
+  document.getElementById("exp-result").style.color = ans.correct ? "#30D158" : "#FF453A";
+  document.getElementById("exp-text").textContent = q.explanation;
+  document.getElementById("exp-page").innerHTML = `<svg width="11" height="13" viewBox="0 0 11 13" fill="none"><rect x=".5" y=".5" width="10" height="12" rx="1.5" stroke="#8E8E93"/><path d="M2.5 4h6M2.5 6.5h6M2.5 9h4" stroke="#8E8E93" stroke-linecap="round"/></svg>${q.page}`;
+  const nextBtn = document.getElementById("next-btn");
+  nextBtn.style.display = "block";
+  nextBtn.textContent = current + 1 >= questions.length ? "See Results" : "Next Question";
+}
+
+function nextQuestion() {
+  if (current + 1 >= questions.length) {
+    showResults();
+    return;
+  }
+  current++;
+  selOpts = [];
+  submitted = false;
+  renderQuestion();
+  window.scrollTo(0,0);
+}
+
+function showResults() {
+  const totalCorrect = Object.values(answers).filter(a=>a.correct).length;
+  const finalPct = Math.round((totalCorrect/questions.length)*100);
+  const grade = finalPct>=90?["🏆","Outstanding","#30D158","rgba(48,209,88,0.1)"]:
+                finalPct>=80?["🎉","Great Work","#30D158","rgba(48,209,88,0.1)"]:
+                finalPct>=70?["👍","Good Job","#FF9F0A","rgba(255,159,10,0.1)"]:
+                finalPct>=60?["📖","Keep Studying","#FF9F0A","rgba(255,159,10,0.1)"]:
+                             ["💪","More Practice","#FF453A","rgba(255,69,58,0.1)"];
+  document.getElementById("final-score-pct").textContent = finalPct + "%";
+  document.getElementById("final-score-pct").style.color = grade[2];
+  document.getElementById("final-score-label").textContent = totalCorrect + " of " + questions.length + " correct";
+  document.getElementById("grade-badge").textContent = grade[0] + " " + grade[1];
+  document.getElementById("grade-badge").style.background = grade[3];
+  document.getElementById("grade-badge").style.color = grade[2];
+
+  const topicResults = TOPICS.map(t => {
+    const tqs = questions.filter(q=>q.topic===t);
+    const tc = tqs.filter(q=>answers[q.id]?.correct).length;
+    return {topic:t, correct:tc, total:tqs.length, pct:tqs.length?Math.round((tc/tqs.length)*100):null};
+  }).filter(t=>t.total>0);
+
+  document.getElementById("topic-results").innerHTML = topicResults.map(t => {
+    const color = t.pct>=80?"#30D158":t.pct>=60?"#FF9F0A":"#FF453A";
+    const m = TM[t.topic];
+    return `<div class="topic-result-row">
+      <span style="font-size:18px">${m.icon}</span>
+      <span class="topic-result-name">${t.topic}</span>
+      <div class="mini-bar"><div class="mini-fill" style="width:${t.pct}%;background:${color}"></div></div>
+      <span class="topic-result-score" style="color:${color}">${t.pct}%</span>
+    </div>`;
+  }).join("");
+
+  showScreen("results-screen");
+}
+
+// Init
+renderTopicList();
+updateCountDisplay();
+showScreen("menu-screen");
+</script>
+</body>
+</html>
